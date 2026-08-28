@@ -1,0 +1,5 @@
+pandas>=2.0
+numpy>=1.24
+pyyaml>=6.0
+kiteconnect>=5.0.1
+openpyxl>=3.1
