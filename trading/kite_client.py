@@ -114,3 +114,29 @@ class KiteDataClient:
         df["timestamp"] = pd.to_datetime(df["timestamp"])
         df = df.set_index("timestamp").sort_index()
         return df[["open", "high", "low", "close", "volume"]]
+
+    def get_quotes(self, symbols: list[str], exchange: str = "NSE") -> dict[str, dict]:
+        """Live LTP + today's cumulative volume + previous close for up to
+        500 symbols per call (Kite's quote endpoint limit) - used for
+        polling-based live scanning rather than a persistent tick stream.
+
+        Returns {symbol: {"last_price": ..., "volume": ..., "prev_close": ...}}.
+        """
+        if len(symbols) > 500:
+            raise ValueError("Kite's quote endpoint accepts at most 500 instruments per call")
+
+        keys = [f"{exchange}:{s}" for s in symbols]
+        raw = self._kite.quote(keys)
+
+        out = {}
+        for symbol, key in zip(symbols, keys):
+            data = raw.get(key)
+            if data is None:
+                continue
+            out[symbol] = {
+                "last_price": data["last_price"],
+                "volume": data["volume"],
+                "prev_close": data["ohlc"]["close"],
+                "open": data["ohlc"]["open"],
+            }
+        return out
