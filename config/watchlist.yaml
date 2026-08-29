@@ -1,0 +1,29 @@
+# Fixed intraday watchlist to start with.
+#
+# Why fixed instead of a daily scanner: a scanner needs a much bigger historical
+# data pull (to rank the whole F&O universe every morning) and adds a second
+# source of overfitting (did the strategy work, or did the scanner just find
+# lucky names?). Prove the strategy logic on a small, stable, liquid list first.
+# Once ORB/VWAP show a real edge here, promote to a rule-based scanner
+# (see docs/TRADING_SYSTEM.md "Roadmap").
+#
+# These are liquid, large-cap Nifty 50 F&O names - tight spreads, low slippage,
+# good intraday volume. Trim or swap in symbols you know well.
+exchange: NSE
+
+symbols:
+  - RELIANCE
+  - HDFCBANK
+  - ICICIBANK
+  - INFY
+  - TCS
+  - LT
+  - SBIN
+  - AXISBANK
+  - KOTAKBANK
+  - BAJFINANCE
+  - MARUTI
+  - TATAMOTORS
+  - SUNPHARMA
+  - TITAN
+  - ULTRACEMCO

@@ -1,0 +1,38 @@
+# Risk management parameters, applied uniformly across strategies.
+#
+# The backtester and (later) any live signal generator both read this file,
+# so risk rules never live inside strategy code. Change risk posture here,
+# not in strategy logic.
+
+# Starting capital for backtests / paper trading.
+starting_capital: 500000
+
+# Max % of capital risked on a single trade (distance from entry to stop-loss,
+# sized so a stop-out never costs more than this fraction of capital).
+risk_per_trade_pct: 0.5
+
+# Circuit breaker: stop taking new trades for the rest of the day once
+# realized + open losses hit this % of starting capital.
+max_daily_loss_pct: 2.0
+
+# Never hold more than this many positions at once, regardless of how many
+# symbols are signaling - caps correlated-loss risk on a bad market day.
+max_concurrent_positions: 3
+
+# Hard flatten time (NSE cash market close is 15:30 IST) - no new entries
+# after this, and force-close anything still open at this time.
+square_off_time: "15:15"
+no_new_entries_after: "15:00"
+
+# Minimum reward:risk ratio a signal must offer to be taken at all.
+min_reward_risk_ratio: 1.5
+
+# Round-trip cost as a % of trade value, approximating brokerage + STT +
+# exchange/SEBI charges + GST + stamp duty + expected slippage on liquid
+# largecaps. This is deliberately a single blended number rather than
+# itemized fees - it's a backtest, not a tax return - but it must not be
+# zero: intraday strategies that look profitable ignoring costs routinely
+# aren't once costs are included. 0.1-0.2% is a reasonable starting
+# estimate for Zerodha-tier brokerage on NSE largecaps; raise it if your
+# actual broker charges more, or if you trade less liquid names.
+round_trip_cost_pct: 0.15

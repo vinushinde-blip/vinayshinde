@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets - never commit Kite API credentials
+.env
+*.env
+
+# Local data caches (intraday candles are large; fetch on demand instead of committing)
+data/intraday/
+data/crash_bounce/
+data/nse500_constituents.csv
+
+# OS
+.DS_Store
