@@ -32,7 +32,93 @@ volatility classification).
 **Nothing here places real orders.** This generates signals and shows
 historical outcomes only.
 
-## Setup
+## How to use this (simple steps)
+
+**Step 1: Get the code onto the machine you'll run it from.**
+
+```
+git clone https://github.com/vinushinde-blip/vinayshinde.git
+cd vinayshinde
+git checkout claude/trading-system-design-93fvdd
+```
+
+If you already have the repo there from before, just update it instead:
+
+```
+cd vinayshinde
+git checkout claude/trading-system-design-93fvdd
+git pull
+```
+
+**Step 2: Install what the program needs.** One-time step - skip it next
+time you use this.
+
+```
+pip install -r requirements.txt
+```
+
+**Step 3: Log in to Kite.** You'll do this every trading day - Kite's
+connection key expires daily.
+
+```
+export KITE_API_KEY=your_api_key_here
+export KITE_API_SECRET=your_api_secret_here
+python scripts/kite_login.py
+```
+
+It prints a web link. Open it, log into Kite, and approve access. Kite
+will show a code in the address bar called `request_token` - copy that
+and paste it back into the terminal when asked. The script then prints
+one more line like:
+
+```
+export KITE_ACCESS_TOKEN=abc123xyz...
+```
+
+Copy that whole line and run it too - it's what lets the program talk to
+Kite for the rest of the day.
+
+**Step 4: Start the program.**
+
+```
+python scripts/run_crash_bounce.py
+```
+
+The very first time you run this, it takes **30-60 minutes** before it's
+ready - it's downloading two years of history for 500 stocks to build the
+"past alerts" table. This only happens once. After that, starting it
+again takes just a few seconds. While it's working you'll see text
+scrolling in the terminal - that's normal, just let it run and don't
+close the window.
+
+**Step 5: Open the page.** Once it says "Dashboard running at
+http://127.0.0.1:8901", open that address in a web browser.
+
+(If you're running this on a remote machine you only access through a
+browser-based terminal - like an AWS EC2 instance's console - that
+address won't be reachable directly from your laptop's browser without
+one extra step. Ask if that's your setup and you need help with it.)
+
+**Step 6: What you'll see on the page.**
+
+- A colored banner at the top telling you if today is a normal day, a
+  somewhat active day, or a genuinely wild/panicky day in the market -
+  this matters a lot, since the strategy mostly only makes money on wild
+  days.
+- "Live Signals (Today)" - any stock breaking down through its support
+  level with high volume today, as it happens.
+- "Historical Alerts & Outcomes" - every past time this pattern fired
+  over roughly the last two years, and whether it made or lost money by
+  end of that day.
+
+The page refreshes itself automatically every 20 seconds.
+
+**Step 7: Stopping it.** Go back to the terminal and press `Ctrl + C`.
+
+**Next time**: just repeat Steps 3-5 (skip 1 and 2). Since the history is
+already downloaded, Step 4 will be quick, not the 30-60 minute wait.
+
+## Setup (technical reference)
 
 ```
 pip install -r requirements.txt
@@ -42,7 +128,7 @@ python scripts/kite_login.py     # daily - access tokens expire every day
 export KITE_ACCESS_TOKEN=...     # printed by the login script
 ```
 
-## Usage
+## Usage (technical reference)
 
 ```
 python scripts/run_crash_bounce.py
@@ -51,11 +137,8 @@ python scripts/run_crash_bounce.py
 Then open **http://127.0.0.1:8901** in a browser. The page auto-refreshes
 every 20 seconds.
 
-First run backfills ~2 years of history across the NSE500 watchlist to
-populate the historical alerts table - this takes roughly 30-60 minutes
-due to Kite's API rate limits. Every subsequent run only fetches new days
-since the last run (seconds). To skip backfill and start live scanning
-immediately (if you've already backfilled at least once):
+To skip backfill and start live scanning immediately (if you've already
+backfilled at least once):
 
 ```
 python scripts/run_crash_bounce.py --skip-backfill
